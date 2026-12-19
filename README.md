@@ -12,6 +12,7 @@ CM4604 Research Trends, Group 26. This repository holds implementations from our
 | `P10_Dense_Memory_Robustness.py` | Krotov and Hopfield (2018), *Dense Associative Memory Is Robust to Adversarial Inputs* | Trains the P08 classifiers, alters test digits using one model, and scores every model on them. |
 | `P22_Sparse_Structured_Hopfield.py` | Santos et al. (2024), *Sparse and Structured Hopfield Networks* | Recalls two stored images from one mixed cue, using memory weights that add up to 2. |
 | `P25_Hopfield_Fenchel_Young.py` | Santos et al. (2025), *Hopfield-Fenchel-Young Networks* | Recalls many stored images in turn. Each recalled image uses up its allowance, so recall moves on to others. |
+| `P09_Exponential_Dense_Memory.py` | Demircigil et al. (2017), *On a Model of Associative Memory with Huge Storage Capacity* | Uses an exponential energy so the closest stored image dominates, and updates one pixel at a time. |
 
 ## Running
 
@@ -96,6 +97,15 @@ Average number of different images recalled, out of 48, starting from a cue with
 | --- | --- | --- |
 | Constrained sparsemax | 47.33 | 46.67 |
 | Ordinary sparsemax | 1.00 | 1.00 |
+
+### Exponential recall (P09)
+
+Images recalled exactly, using the same stored-pattern test as P12 and P17 with 30% of pixels flipped.
+
+| Stored images | MNIST | Shuffled control |
+| --- | --- | --- |
+| 64 | 319/320 | 320/320 |
+| 128 | 634/640 | 640/640 |
 
 ## Data attribution
 
