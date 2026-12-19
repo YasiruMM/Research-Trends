@@ -13,6 +13,7 @@ CM4604 Research Trends, Group 26. This repository holds implementations from our
 | `P22_Sparse_Structured_Hopfield.py` | Santos et al. (2024), *Sparse and Structured Hopfield Networks* | Recalls two stored images from one mixed cue, using memory weights that add up to 2. |
 | `P25_Hopfield_Fenchel_Young.py` | Santos et al. (2025), *Hopfield-Fenchel-Young Networks* | Recalls many stored images in turn. Each recalled image uses up its allowance, so recall moves on to others. |
 | `P09_Exponential_Dense_Memory.py` | Demircigil et al. (2017), *On a Model of Associative Memory with Huge Storage Capacity* | Uses an exponential energy so the closest stored image dominates, and updates one pixel at a time. |
+| `P15_Universal_Hopfield.py` | Millidge et al. (2022), *Universal Hopfield Networks* | Splits recall into similarity, separation and projection, using Manhattan distance to compare images. |
 
 ## Running
 
@@ -106,6 +107,15 @@ Images recalled exactly, using the same stored-pattern test as P12 and P17 with 
 | --- | --- | --- |
 | 64 | 319/320 | 320/320 |
 | 128 | 634/640 | 640/640 |
+
+### Universal recall (P15)
+
+Exact recovery in the same stored-pattern test, with 128 stored images and 30% of pixels flipped. It uses one update and a fixed scale of 30,000.
+
+| Dataset | Exact recovery |
+| --- | --- |
+| MNIST | 98.75% (SD 0.70) |
+| Shuffled control | 100% |
 
 ## Data attribution
 
