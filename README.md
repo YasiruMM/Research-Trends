@@ -5,6 +5,7 @@ CM4604 Research Trends, Group 26. This repository holds implementations from our
 | File | Paper | What the code does |
 | --- | --- | --- |
 | `P17_Sparse_Modern_Hopfield.py` | Hu et al. (2023), [*On Sparse Modern Hopfield Model*](https://arxiv.org/abs/2309.12673) | Repeats the update `ξ ← Xᵀ sparsemax(β X ξ)` 5 times. Sparsemax gives weak matches exactly zero weight, so only a few stored images contribute. |
+| `P08_Dense_Associative_Memory_Recognition.py` | Krotov and Hopfield (2016), *Dense Associative Memory for Pattern Recognition* | Trains a dense associative memory classifier at powers 2, 3 and 8 and scores held-out digits. |
 
 ## Running
 
