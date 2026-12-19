@@ -6,6 +6,7 @@ CM4604 Research Trends, Group 26. This repository holds implementations from our
 | --- | --- | --- |
 | `P12_Dense_Modern_Hopfield.py` | Ramsauer et al. (2021), *Hopfield Networks Is All You Need* | Repeats the update `ξ ← Xᵀ softmax(β X ξ)` 5 times. This is the same operation as transformer attention. |
 | `P13_Pairwise_Circuit_Model_B.py` | Krotov and Hopfield (2021), *Large Associative Memory Problem in Neurobiology and Machine Learning* | Simulates Model B, a circuit of feature and memory neurons with pairwise connections, and compares it with the limit where the memory neurons respond instantly. |
+| `P14_Hierarchical_Associative_Memory.py` | Krotov (2021), *Hierarchical Associative Memory* | Simulates a layered memory that assembles image patches, with and without feedback from the upper layer. |
 | `P17_Sparse_Modern_Hopfield.py` | Hu et al. (2023), *On Sparse Modern Hopfield Model* | Repeats the update `ξ ← Xᵀ sparsemax(β X ξ)` 5 times. Sparsemax gives weak matches exactly zero weight, so only a few stored images contribute. |
 | `P08_Dense_Associative_Memory_Recognition.py` | Krotov and Hopfield (2016), *Dense Associative Memory for Pattern Recognition* | Trains a dense associative memory classifier at powers 2, 3 and 8 and scores held-out digits. |
 
@@ -29,6 +30,7 @@ Each run saves its scores as CSV files, with a `settings.json`, in `results/<pap
 * **Stored-pattern test (P12, P17):** 24, 64 or 128 stored images, five banks at each load, with 0%, 10%, 20% or 30% of cue pixels flipped.
 * **Tuning (P12, P17):** β is chosen separately for each model on development banks from the MNIST training split. Testing uses the test split.
 * **Circuit test (P13):** 8 stored images, 20% of cue pixels flipped, three banks. The hidden time constant takes the values 1, 0.2 and 0.05.
+* **Hierarchy test (P14):** 8 stored images, 20% of cue pixels flipped, three banks. The patches and assembly rules are supplied, not learned.
 
 ## Results
 
@@ -52,6 +54,15 @@ Relative error between the full circuit and its fast limit at simulation time 8.
 | 0.05 | 0.0035 | 0.00003 |
 
 The circuit gets closer to the modern Hopfield update as its memory neurons respond faster.
+
+### Hierarchical recall (P14)
+
+Images recalled exactly, out of 24.
+
+| Variant | MNIST | Shuffled control |
+| --- | --- | --- |
+| With upper feedback | 24/24 | 24/24 |
+| Upper feedback removed | 0/24 | 10/24 |
 
 ## Data attribution
 
