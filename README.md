@@ -11,6 +11,7 @@ CM4604 Research Trends, Group 26. This repository holds implementations from our
 | `P08_Dense_Associative_Memory_Recognition.py` | Krotov and Hopfield (2016), *Dense Associative Memory for Pattern Recognition* | Trains a dense associative memory classifier at powers 2, 3 and 8 and scores held-out digits. |
 | `P10_Dense_Memory_Robustness.py` | Krotov and Hopfield (2018), *Dense Associative Memory Is Robust to Adversarial Inputs* | Trains the P08 classifiers, alters test digits using one model, and scores every model on them. |
 | `P22_Sparse_Structured_Hopfield.py` | Santos et al. (2024), *Sparse and Structured Hopfield Networks* | Recalls two stored images from one mixed cue, using memory weights that add up to 2. |
+| `P25_Hopfield_Fenchel_Young.py` | Santos et al. (2025), *Hopfield-Fenchel-Young Networks* | Recalls many stored images in turn. Each recalled image uses up its allowance, so recall moves on to others. |
 
 ## Running
 
@@ -86,6 +87,15 @@ Pairs recalled exactly, out of 90, with 48 stored images and 30% of the mixed cu
 | --- | --- | --- |
 | 1 | 74/90 | 85/90 |
 | 5 | 79/90 | 87/90 |
+
+### Free recall (P25)
+
+Average number of different images recalled, out of 48, starting from a cue with 20% of pixels flipped.
+
+| Rule | MNIST | Shuffled control |
+| --- | --- | --- |
+| Constrained sparsemax | 47.33 | 46.67 |
+| Ordinary sparsemax | 1.00 | 1.00 |
 
 ## Data attribution
 
