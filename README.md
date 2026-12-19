@@ -5,6 +5,7 @@ CM4604 Research Trends, Group 26. This repository holds implementations from our
 | File | Paper | What the code does |
 | --- | --- | --- |
 | `P12_Dense_Modern_Hopfield.py` | Ramsauer et al. (2021), *Hopfield Networks Is All You Need* | Repeats the update `ξ ← Xᵀ softmax(β X ξ)` 5 times. This is the same operation as transformer attention. |
+| `P13_Pairwise_Circuit_Model_B.py` | Krotov and Hopfield (2021), *Large Associative Memory Problem in Neurobiology and Machine Learning* | Simulates Model B, a circuit of feature and memory neurons with pairwise connections, and compares it with the limit where the memory neurons respond instantly. |
 | `P17_Sparse_Modern_Hopfield.py` | Hu et al. (2023), *On Sparse Modern Hopfield Model* | Repeats the update `ξ ← Xᵀ sparsemax(β X ξ)` 5 times. Sparsemax gives weak matches exactly zero weight, so only a few stored images contribute. |
 | `P08_Dense_Associative_Memory_Recognition.py` | Krotov and Hopfield (2016), *Dense Associative Memory for Pattern Recognition* | Trains a dense associative memory classifier at powers 2, 3 and 8 and scores held-out digits. |
 
@@ -27,6 +28,7 @@ Each run saves its scores as CSV files, with a `settings.json`, in `results/<pap
 * **Control:** each image has its own pixels shuffled. The number of on pixels stays the same but the digit shape is removed.
 * **Stored-pattern test (P12, P17):** 24, 64 or 128 stored images, five banks at each load, with 0%, 10%, 20% or 30% of cue pixels flipped.
 * **Tuning (P12, P17):** β is chosen separately for each model on development banks from the MNIST training split. Testing uses the test split.
+* **Circuit test (P13):** 8 stored images, 20% of cue pixels flipped, three banks. The hidden time constant takes the values 1, 0.2 and 0.05.
 
 ## Results
 
@@ -38,6 +40,18 @@ Each run saves its scores as CSV files, with a `settings.json`, in `results/<pap
 | P12 Dense modern Hopfield | Shuffled control | 100% |
 | P17 Sparse modern Hopfield | MNIST | 98.91% ± 0.70 |
 | P17 Sparse modern Hopfield | Shuffled control | 100% |
+
+### Circuit agreement (P13)
+
+Relative error between the full circuit and its fast limit at simulation time 8. Lower is better.
+
+| Hidden time constant | MNIST | Shuffled control |
+| --- | --- | --- |
+| 1 | 0.3256 | 0.0070 |
+| 0.2 | 0.0245 | 0.0002 |
+| 0.05 | 0.0035 | 0.00003 |
+
+The circuit gets closer to the modern Hopfield update as its memory neurons respond faster.
 
 ## Data attribution
 
