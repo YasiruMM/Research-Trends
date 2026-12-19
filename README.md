@@ -9,6 +9,7 @@ CM4604 Research Trends, Group 26. This repository holds implementations from our
 | `P14_Hierarchical_Associative_Memory.py` | Krotov (2021), *Hierarchical Associative Memory* | Simulates a layered memory that assembles image patches, with and without feedback from the upper layer. |
 | `P17_Sparse_Modern_Hopfield.py` | Hu et al. (2023), *On Sparse Modern Hopfield Model* | Repeats the update `ξ ← Xᵀ sparsemax(β X ξ)` 5 times. Sparsemax gives weak matches exactly zero weight, so only a few stored images contribute. |
 | `P08_Dense_Associative_Memory_Recognition.py` | Krotov and Hopfield (2016), *Dense Associative Memory for Pattern Recognition* | Trains a dense associative memory classifier at powers 2, 3 and 8 and scores held-out digits. |
+| `P10_Dense_Memory_Robustness.py` | Krotov and Hopfield (2018), *Dense Associative Memory Is Robust to Adversarial Inputs* | Trains the P08 classifiers, alters test digits using one model, and scores every model on them. |
 
 ## Running
 
@@ -63,6 +64,18 @@ Images recalled exactly, out of 24.
 | --- | --- | --- |
 | With upper feedback | 24/24 | 24/24 |
 | Upper feedback removed | 0/24 | 10/24 |
+
+### Digit recognition (P08, P10)
+
+Accuracy on MNIST test digits.
+
+| Test images | Power 2 | Power 3 | Power 8 |
+| --- | --- | --- | --- |
+| Clean (P08) | 76.1% | 88.9% | 89.2% |
+| Altered using power 2 (P10) | 73.9% | 92.4% | 82.2% |
+| Altered using power 8 (P10) | 90.4% | 92.4% | 28.6% |
+
+The altered tests use only digits that all three models first classify correctly. Reruns can differ slightly between NumPy versions.
 
 ## Data attribution
 
