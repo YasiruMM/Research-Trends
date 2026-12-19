@@ -10,6 +10,7 @@ CM4604 Research Trends, Group 26. This repository holds implementations from our
 | `P17_Sparse_Modern_Hopfield.py` | Hu et al. (2023), *On Sparse Modern Hopfield Model* | Repeats the update `ξ ← Xᵀ sparsemax(β X ξ)` 5 times. Sparsemax gives weak matches exactly zero weight, so only a few stored images contribute. |
 | `P08_Dense_Associative_Memory_Recognition.py` | Krotov and Hopfield (2016), *Dense Associative Memory for Pattern Recognition* | Trains a dense associative memory classifier at powers 2, 3 and 8 and scores held-out digits. |
 | `P10_Dense_Memory_Robustness.py` | Krotov and Hopfield (2018), *Dense Associative Memory Is Robust to Adversarial Inputs* | Trains the P08 classifiers, alters test digits using one model, and scores every model on them. |
+| `P22_Sparse_Structured_Hopfield.py` | Santos et al. (2024), *Sparse and Structured Hopfield Networks* | Recalls two stored images from one mixed cue, using memory weights that add up to 2. |
 
 ## Running
 
@@ -76,6 +77,15 @@ Accuracy on MNIST test digits.
 | Altered using power 8 (P10) | 90.4% | 92.4% | 28.6% |
 
 The altered tests use only digits that all three models first classify correctly. Reruns can differ slightly between NumPy versions.
+
+### Pair recall (P22)
+
+Pairs recalled exactly, out of 90, with 48 stored images and 30% of the mixed cue corrupted.
+
+| Updates | MNIST | Shuffled control |
+| --- | --- | --- |
+| 1 | 74/90 | 85/90 |
+| 5 | 79/90 | 87/90 |
 
 ## Data attribution
 
