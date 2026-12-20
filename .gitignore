@@ -5,3 +5,4 @@ __pycache__/
 .venv/
 venv/
 .idea/
+shared/data/vision_language/images/

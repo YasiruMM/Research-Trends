@@ -1,17 +1,22 @@
 # Associative Memory: Implementations
 
-CM4604 Research Trends, Group 26. This repository holds implementations from our report *Associative Memory: Research Lineages and Implementation Evidence*. Each one runs a selected mechanism from one paper on the same small MNIST benchmark.
+CM4604 Research Trends, Group 26. This repository holds implementations from our report *Associative Memory: Research Lineages and Implementation Evidence*. Each one runs a selected mechanism from one paper. Most use MNIST, while P11 and P16 use a shared COCO image–caption subset.
 
 | File | Paper | What the code does |
 | --- | --- | --- |
 | `P08_Dense_Associative_Memory_Recognition.py` | Krotov and Hopfield (2016), *Dense Associative Memory for Pattern Recognition* | Trains a dense associative memory classifier at powers 2, 3 and 8 and scores held-out digits. |
 | `P09_Exponential_Dense_Memory.py` | Demircigil et al. (2017), *On a Model of Associative Memory with Huge Storage Capacity* | Uses an exponential energy so the closest stored image dominates, and updates one pixel at a time. |
 | `P10_Dense_Memory_Robustness.py` | Krotov and Hopfield (2018), *Dense Associative Memory Is Robust to Adversarial Inputs* | Trains the P08 classifiers, alters test digits using one model, and scores every model on them. |
+| `P11_CLIP_Training_Objective.py` | Radford et al. (2021), *Learning Transferable Visual Models From Natural Language Supervision* | Trains small image and text encoders using symmetric InfoNCE and measures image–caption retrieval. |
 | `P12_Dense_Modern_Hopfield.py` | Ramsauer et al. (2021), *Hopfield Networks Is All You Need* | Repeats the update `ξ ← Xᵀ softmax(β X ξ)` 5 times. This is the same operation as transformer attention. |
 | `P13_Pairwise_Circuit_Model_B.py` | Krotov and Hopfield (2021), *Large Associative Memory Problem in Neurobiology and Machine Learning* | Simulates Model B, a circuit of feature and memory neurons with pairwise connections, and compares it with the limit where the memory neurons respond instantly. |
 | `P14_Hierarchical_Associative_Memory.py` | Krotov (2021), *Hierarchical Associative Memory* | Simulates a layered memory that assembles image patches, with and without feedback from the upper layer. |
 | `P15_Universal_Hopfield.py` | Millidge et al. (2022), *Universal Hopfield Networks* | Splits recall into similarity, separation and projection, using Manhattan distance to compare images. |
+| `P16_CLOOB.py` | Fürst et al. (2022), *CLOOB: Modern Hopfield Networks with InfoLOOB Outperform CLIP* | Trains matched encoders with batch-memory retrieval and InfoLOOB. |
 | `P17_Sparse_Modern_Hopfield.py` | Hu et al. (2023), *On Sparse Modern Hopfield Model* | Repeats the update `ξ ← Xᵀ sparsemax(β X ξ)` 5 times. Sparsemax gives weak matches exactly zero weight, so only a few stored images contribute. |
+| `P18_Energy_Transformer.py` | Hoover et al. (2023), *Energy Transformer* | Compares masked-patch reconstruction with zero, partial and full energy updates. |
+| `P19_Clipped_Softmax.py` | Bondarenko et al. (2023), *Quantizable Transformers: Removing Outliers by Helping Attention Heads Do Nothing* | Compares clipped and ordinary softmax in a small digit transformer, including simulated quantisation. |
+| `P20_U_Hop.py` | Wu et al. (2024), *Uniform Memory Retrieval with Larger Capacity for Modern Hopfield Models* | Fits a compact similarity projection and evaluates retrieval from the projected keys. |
 | `P22_Sparse_Structured_Hopfield.py` | Santos et al. (2024), *Sparse and Structured Hopfield Networks* | Recalls two stored images from one mixed cue, using memory weights that add up to 2. |
 | `P25_Hopfield_Fenchel_Young.py` | Santos et al. (2025), *Hopfield-Fenchel-Young Networks* | Recalls many stored images in turn. Each recalled image uses up its allowance, so recall moves on to others. |
 
@@ -26,11 +31,13 @@ python P12_Dense_Modern_Hopfield.py
 
 Use the same command with any other `P` file to run that model.
 
-Each run saves its scores as CSV files, with a `settings.json`, in `results/<paper>/<date-time>/`. The MNIST files are in `shared/data`, so no download is needed.
+Each run saves its scores and settings in `results/<paper>/<date-time>/`. The MNIST files are in `shared/data`, so no download is needed for MNIST. P11 and P16 download the public COCO photos on first use. Set `ASSOCIATIVE_MEMORY_COCO_CACHE` to an existing prepared image folder to reuse a local cache. The fixed caption manifest is included in `shared/data/vision_language`.
 
 ## Benchmark
 
-* **Data:** binarised MNIST (pixel value of 128 or more is on), stored as ±1 vectors of length 784.
+* **Data:** most stored-pattern tests use binarised MNIST (pixel value of 128 or more is on), stored as ±1 vectors of length 784.
+* **Image–caption retrieval (P11, P16):** 240 training and 80 held-out COCO images, each with five captions. Both objectives use matched small linear encoders and three training seeds. These are local mechanism experiments with fixed input features.
+* **Energy completion (P18):** 480 training and 160 test images, with half the patches masked. **Clipped attention (P19):** 2,400 training, 256 calibration and 800 test digits.
 * **Control:** each image has its own pixels shuffled. The number of on pixels stays the same but the digit shape is removed.
 * **Stored-pattern test (P09, P12, P15, P17):** 24, 64 or 128 stored images, five banks at each load, with 0%, 10%, 20% or 30% of cue pixels flipped.
 * **Tuning (P12, P17):** β is chosen separately for each model on development banks from the MNIST training split. Testing uses the test split.
