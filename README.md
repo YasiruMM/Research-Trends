@@ -17,7 +17,10 @@ CM4604 Research Trends, Group 26. This repository holds implementations from our
 | `P18_Energy_Transformer.py` | Hoover et al. (2023), *Energy Transformer* | Compares masked-patch reconstruction with zero, partial and full energy updates. |
 | `P19_Clipped_Softmax.py` | Bondarenko et al. (2023), *Quantizable Transformers: Removing Outliers by Helping Attention Heads Do Nothing* | Compares clipped and ordinary softmax in a small digit transformer, including simulated quantisation. |
 | `P20_U_Hop.py` | Wu et al. (2024), *Uniform Memory Retrieval with Larger Capacity for Modern Hopfield Models* | Fits a compact similarity projection and evaluates retrieval from the projected keys. |
+| `P21_U_Hop_Plus.py` | Wu et al. (2024), *Provably Optimal Memory Capacity for Modern Hopfield Models* | Fits a spherical projection using a row logsumexp loss and evaluates retrieval. |
 | `P22_Sparse_Structured_Hopfield.py` | Santos et al. (2024), *Sparse and Structured Hopfield Networks* | Recalls two stored images from one mixed cue, using memory weights that add up to 2. |
+| `P23_OutEffHop.py` | *Outlier-Efficient Hopfield Layers for Large Transformer-Based Models* (2024) | Compares Softmax_1 with standard softmax in a small digit transformer. |
+| `P24_Nonparametric_Modern_Hopfield.py` | *Nonparametric Modern Hopfield Models* (2025) | Uses ELU+1 features and precomputed key sums for linear-kernel retrieval. |
 | `P25_Hopfield_Fenchel_Young.py` | Santos et al. (2025), *Hopfield-Fenchel-Young Networks* | Recalls many stored images in turn. Each recalled image uses up its allowance, so recall moves on to others. |
 
 ## Running
