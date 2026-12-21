@@ -6,3 +6,6 @@ __pycache__/
 venv/
 .idea/
 shared/data/vision_language/images/
+
+.author_sources/
+author_results/

@@ -1,67 +1,67 @@
-"""P21. U-Hop+ fits a spherical similarity geometry for memory retrieval.
-
-Paper: https://arxiv.org/abs/2410.23126
-The coursework fits a compact projection on each clean bank, then retrieves
-the original patterns using softmax over similarities on the unit sphere.
-"""
-
-from pathlib import Path
 import sys
+from pathlib import Path
 
-import numpy as np
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "shared"))
+from author_sources import get_source, run_paper
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / 'shared'))
+# Import the pinned public author implementation.
+sys.path.insert(0, str(get_source("Optimal-Hopfield-Memory")))
 
-from coursework_recall import DATA_DIR, SEED, Method, run_recall
-from coursework_runner import run
-from geometry_efficient import (
-    GEOMETRY_FEATURE_DIM, GEOMETRY_FIT_STEPS, UHOP_PLUS_LEARNING_RATE, UHOP_PLUS_TAU,
-    fit_geometry, recall_geometry,
+import torch
+from coursework_recall import Method
+
+torch.set_num_threads(1)
+
+from feature_map import FeatureMap, separation_loss
+
+
+class FittedMemory:
+    def __init__(self, bank, model):
+        self.bank, self.model = bank, model
+
+    @property
+    def nbytes(self):
+        return self.bank.numel() * self.bank.element_size() + sum(
+            p.numel() * p.element_size() for p in self.model.parameters()
+        )
+
+
+def fit(bank):
+    torch.manual_seed(41273)
+    memories = torch.tensor(bank, dtype=torch.float32)
+    model = FeatureMap(inp_dim=memories.shape[1], hid_dim=200)
+    optimiser = torch.optim.SGD(model.parameters(), lr=0.1, momentum=0.9)
+    # CPU-compatible training using the authors' separation loss.
+    for _ in range(20):
+        optimiser.zero_grad()
+        loss = separation_loss(model(memories), tau=0.1)
+        loss.backward()
+        optimiser.step()
+    return FittedMemory(memories, model.eval())
+
+
+def recall(fitted, cues, order):
+    with torch.no_grad():
+        memories, model = fitted.bank, fitted.model
+        state = torch.as_tensor(cues, dtype=torch.float32)
+        keys = model(memories)
+        for _ in range(5):
+            weights = torch.softmax(keys @ model(state).T * 0.1, dim=0)
+            state = (memories.T @ weights).T
+        return state.cpu().numpy()
+
+method = Method(
+    fit=fit,
+    recall=recall,
+    settings={
+        "source_repository": "https://github.com/MAGICS-LAB/Optimal-Hopfield-Memory",
+        "feature_dimension": 200,
+        "training_steps": 20,
+        "device": "cpu",
+        "retrieval_steps": 5,
+    },
 )
-from run_benchmark import DEFAULT_LOADS, MODERN_STEPS, corrupted, load_mnist_images, make_trials, scores
 
-
-SCALES = (2, 4, 8, 16, 32, 64, 128, 256)
-
-
-def fit_memory(bank):
-    return fit_geometry(bank, 'P21', seed=0)
-
-
-def tune_scale():
-    """Select the retrieval scale on training-split banks only."""
-    development = load_mnist_images('train', DATA_DIR)
-    dev_seed, _ = np.random.SeedSequence(SEED).spawn(2)
-    prepared = []
-    for _, _, pair, masks, _ in make_trials(development, DEFAULT_LOADS, 2, dev_seed):
-        for bank in pair:
-            cues = np.concatenate([corrupted(bank, mask) for mask in masks.values()])
-            prepared.append((fit_memory(bank), cues, bank, len(masks)))
-    ranks = []
-    for scale in SCALES:
-        values = []
-        for fitted, cues, bank, conditions in prepared:
-            output = recall_geometry(fitted, cues, beta=scale, steps=MODERN_STEPS)
-            values.extend(scores(group, bank) for group in np.split(output, conditions))
-        ranks.append((float(np.mean([v['exact_recovery'] for v in values])),
-                      -float(np.mean([v['bit_error'] for v in values])), -scale))
-        print(f'P21 scale {scale}: development exact recovery {ranks[-1][0]:.4f}', flush=True)
-    return -max(ranks)[2]
-
-
-def experiment(output_dir):
-    beta = tune_scale()
-    method = Method(
-        fit_memory,
-        lambda fitted, cues, order: recall_geometry(fitted, cues, beta=beta, steps=MODERN_STEPS),
-        {'fit_steps': GEOMETRY_FIT_STEPS, 'feature_dim': GEOMETRY_FEATURE_DIM,
-         'fit_seed': 0, 'tau': UHOP_PLUS_TAU, 'initial_max_step': UHOP_PLUS_LEARNING_RATE,
-         'fit_loss': 'Spherical row logsumexp with projected gradient descent and backtracking',
-         'beta': beta, 'beta_grid': SCALES, 'retrieval_steps': MODERN_STEPS,
-         'scope': 'Compact learned projection; theoretical capacity is not tested.'},
-    )
-    return run_recall('P21', 'U-Hop+', method, output_dir)
-
-
-if __name__ == '__main__':
-    run('P21', experiment)
+if __name__ == "__main__":
+    run_paper("P21", "U-Hop+", method)

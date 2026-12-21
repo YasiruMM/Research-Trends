@@ -1,0 +1,7 @@
+-r requirements.txt
+torch>=2.5,<2.6
+scipy
+matplotlib
+einops
+pandas
+scikit-learn

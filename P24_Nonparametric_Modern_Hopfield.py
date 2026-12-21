@@ -1,31 +1,51 @@
-"""P24. Linear nonparametric modern Hopfield retrieval using ELU+1 features.
-
-Paper: https://proceedings.mlr.press/v267/hu25c.html
-The linear kernel allows key sums and key-value sums to be computed once.
-Each recall update uses those sums to retrieve a normalised weighted value.
-"""
-
-from pathlib import Path
 import sys
+from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent / 'shared'))
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "shared"))
+from author_sources import get_source, run_paper
 
-from coursework_recall import Method, run_recall
-from coursework_runner import run
-from geometry_efficient import fit_nonparametric, recall_nonparametric
-from run_benchmark import MODERN_STEPS
+# Import the pinned public author implementation.
+sys.path.insert(0, str(get_source("NonparametricHopfield")))
+
+import torch
+from coursework_recall import Method
+
+torch.set_num_threads(1)
+
+import numpy as np
+from layers import LinearHopfieldCore
+from utils.feature_map import elu_feature_map
+
+model = LinearHopfieldCore().eval()
+feature_map = elu_feature_map(784)
 
 
-def experiment(output_dir):
-    method = Method(
-        fit_nonparametric,
-        lambda fitted, cues, order: recall_nonparametric(fitted, cues, steps=MODERN_STEPS),
-        {'feature_map': 'ELU(x) + 1', 'kernel': 'normalised linear kernel',
-         'retrieval_steps': MODERN_STEPS,
-         'scope': 'Linear member of the nonparametric modern Hopfield family.'},
-    )
-    return run_recall('P24', 'Nonparametric Modern Hopfield (linear)', method, output_dir)
+def fit(bank):
+    return np.array(bank, dtype=np.float32, copy=True)
 
 
-if __name__ == '__main__':
-    run('P24', experiment)
+def recall(bank, cues, order):
+    with torch.no_grad():
+        memories = torch.from_numpy(bank)
+        state = torch.as_tensor(cues, dtype=torch.float32)
+        keys = feature_map(memories)[None, :, None, :]
+        values = memories[None, :, None, :]
+        for _ in range(5):
+            queries = feature_map(state)[None, :, None, :]
+            state = model(queries, keys, values)[0, :, 0, :]
+        return state.cpu().numpy()
+
+method = Method(
+    fit=fit,
+    recall=recall,
+    settings={
+        "source_repository": "https://github.com/MAGICS-LAB/NonparametricHopfield",
+        "variant": "linear",
+        "feature_map": "ELU+1",
+        "retrieval_steps": 5,
+    },
+)
+
+if __name__ == "__main__":
+    run_paper("P24", "Nonparametric Modern Hopfield (linear)", method)
